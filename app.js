@@ -1,0 +1,80 @@
+(()=>{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+// S: المسافة التراكمية لكل لقطة، فتكون سرعة المشي ثابتة. STOP: داخل المكتبين
+const {FS,FLR,UID}=WALK,A0=56,IN=-WALK.S[A0],S=WALK.S.map(v=>v+IN),STOP=WALK.STOP.map(v=>v+IN),N=S.length,LEN=S[N-1],PXM=innerWidth<800?70:95,small=innerWidth<800,SP=1.5;
+$('#track').style.height=LEN*PXM+innerHeight+'px';
+const url=(i,d='f')=>`${d}/${String(i).padStart(4,'0')}.webp`,max=()=>LEN*PXM;
+const idx=s=>{if(s<=S[0])return 0;let a=0,b=N-1;while(b-a>1){const m=a+b>>1;S[m]<=s?a=m:b=m}return a+cl((s-S[a])/((S[b]-S[a])||1))};
+// ---- تحميل: مضغوط قريبًا من الموضع، ومفكوك جاهز للرسم في نافذة صغيرة
+const blobs=new Map(),bm=new Map(),bq=new Set(),fq=new Set();let cur=A0,dir=1,pos=0,vel=0,auto=false,prog=0;
+const AH=small?90:150,BK=30,WA=small?14:22,WB=8;
+const pump=()=>{const c=Math.round(cur);
+ for(const[i,b]of bm){const d=(i-c)*dir;if(d>WA+8||d<-WB-8){b.close();b.fl?.close();bm.delete(i)}}
+ for(let d=0;d<=WA&&bq.size<5;d++)for(const i of d&&d<=WB?[c+d*dir,c-d*dir]:[c+d*dir]){if(i<0||i>=N||bm.has(i)||bq.has(i)||!blobs.has(i))continue;bq.add(i);const o={colorSpaceConversion:'none'},q=blobs.get(i);Promise.all([createImageBitmap(q[0],o),q[1]&&createImageBitmap(q[1],o)]).then(([b,fl])=>{const e=(i-Math.round(cur))*dir;fl=fl||null;b.fl=fl;if(e>WA+8||e<-WB-8){b.close();fl?.close()}else bm.set(i,b)},()=>{}).finally(()=>bq.delete(i))}
+ const want=[];for(let d=0;d<=AH;d++){want.push(c+d*dir);if(d<=BK)want.push(c-d*dir)}if(blobs.size>620)for(const i of blobs.keys())if(Math.abs(i-c)>260)blobs.delete(i);
+ let n=fq.size;for(const i of want){if(n>=4)break;if(i<48||i>=N||blobs.has(i))continue;const c=i>>4;if(fq.has(c))continue;n++;fq.add(c);fetch(`d/${String(c).padStart(3,'0')}.webp`).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>{let o=44;const L=PACK[c],W=n=>{if(!n)return 0;o+=24;const h=new Uint8Array([82,73,70,70,0,0,0,0,87,69,66,80]);new DataView(h.buffer).setUint32(4,n+4,true);const q=new Blob([h,new Uint8Array(b,o,n)],{type:'image/webp'});o+=n;return q};for(let j=0;j<L.length/2;j++){const z=W(L[j*2]),y=W(L[j*2+1]);blobs.set(c*16+j,[z,FS[c*16+j]?y:0])}},()=>new Promise(r=>setTimeout(r,800))).finally(()=>{fq.delete(c);pump()})}};
+const near=i=>{for(let d=0;d<40;d++){const b=bm.get(i-d)||bm.get(i+d);if(b)return[b,d]}return[null,99]};
+const cv=$('#c');let W,H,g3,un={},x;const size=()=>{const d=Math.min(devicePixelRatio||1,innerWidth>1500?1.25:1.75);W=cv.width=Math.round(cv.clientWidth*d);H=cv.height=Math.round(cv.clientHeight*d);last=''};
+// رسم بكرت الشاشة: كل بكسل يتحرك على مساره الحقيقي بين اللقطتين، فالحركة متصلة بأي سرعة
+const slots=[];const g3init=()=>{g3=cv.getContext('webgl',{alpha:false,antialias:false,powerPreference:'high-performance'});if(!g3){x=cv.getContext('2d',{alpha:false});return}
+ const g=g3,pr=g.createProgram(),sh=(t,c)=>{const o=g.createShader(t);g.shaderSource(o,c);g.compileShader(o);if(!g.getShaderParameter(o,g.COMPILE_STATUS))console.error(g.getShaderInfoLog(o));g.attachShader(pr,o)};
+ sh(g.VERTEX_SHADER,'attribute vec2 p;varying vec2 v;uniform vec2 k;void main(){v=vec2(.5+p.x*.5*k.x,.5-p.y*.5*k.y);gl_Position=vec4(p,0.,1.);}');
+ sh(g.FRAGMENT_SHADER,`precision highp float;varying vec2 v;uniform sampler2D a,b,m;uniform float f,s;
+vec2 F(vec2 u){float y=clamp(u.y,.004,.996)*.5;return(vec2(texture2D(m,vec2(u.x,y)).r,texture2D(m,vec2(u.x,y+.5)).r)*255.-128.)/127.*s;}
+float I(vec2 u){vec2 e=step(vec2(0.),u)*step(u,vec2(1.));return e.x*e.y;}
+void main(){vec2 d=vec2(0.);if(s>0.){d=F(v);d=F(v-f*d);d=F(v-f*d);}vec2 p=v-f*d,q=v+(1.-f)*d;float w=(1.-f)*(I(p)+.001),z=f*(I(q)+.001);gl_FragColor=vec4((texture2D(a,p).rgb*w+texture2D(b,q).rgb*z)/max(w+z,1e-5),1.);}`);
+ g.linkProgram(pr);g.useProgram(pr);g.bindBuffer(g.ARRAY_BUFFER,g.createBuffer());g.bufferData(g.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),g.STATIC_DRAW);const l=g.getAttribLocation(pr,'p');g.enableVertexAttribArray(l);g.vertexAttribPointer(l,2,g.FLOAT,false,0,0);for(const u of'abmfsk')un[u]=g.getUniformLocation(pr,u);
+ slots.length=0;for(let i=0;i<5;i++){const t=g.createTexture();g.bindTexture(g.TEXTURE_2D,t);for(const[c,e]of[[g.TEXTURE_MIN_FILTER,g.LINEAR],[g.TEXTURE_MAG_FILTER,g.LINEAR],[g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE],[g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE]])g.texParameteri(g.TEXTURE_2D,c,e);slots.push({t,k:null,u:0,fl:i>2})}};
+let use=0;const put=(unit,bmp,fl)=>{const g=g3,L=slots.filter(o=>o.fl===fl);let o=L.find(o=>o.k===bmp);g.activeTexture(g.TEXTURE0+unit);if(o)g.bindTexture(g.TEXTURE_2D,o.t);else{o=L.reduce((a,b)=>a.u<b.u?a:b);g.bindTexture(g.TEXTURE_2D,o.t);const T=fl?g.LUMINANCE:g.RGB;g.texImage2D(g.TEXTURE_2D,0,T,T,g.UNSIGNED_BYTE,bmp);o.k=bmp}o.u=++use};
+const paint=(A,B,f,sc)=>{if(!g3){draw(A,1);if(B&&f>.5)draw(B,1);return}const g=g3,F=B&&A.fl;put(0,A,false);put(1,B||A,false);if(F)put(2,A.fl,true);const r=W/H/(A.width/A.height);g.viewport(0,0,W,H);g.uniform1i(un.a,0);g.uniform1i(un.b,1);g.uniform1i(un.m,2);g.uniform1f(un.f,B?f:0);g.uniform1f(un.s,F?sc:0);g.uniform2f(un.k,Math.min(1,r),Math.min(1,1/r));g.drawArrays(g.TRIANGLES,0,3)};
+cv.addEventListener('webglcontextlost',e=>e.preventDefault());cv.addEventListener('webglcontextrestored',()=>{g3init();last=''});
+const draw=(b,a)=>{const s=Math.max(W/b.width,H/b.height),w=b.width*s,h=b.height*s;x.globalAlpha=a;x.drawImage(b,(W-w)/2,(H-h)/2,w,h)};
+let last='',ids=new WeakMap(),uid=0;const id=b=>{let k=ids.get(b);if(!k)ids.set(b,k=++uid);return k};
+let started=false,wait=0;const T0=performance.now();
+// ---- المشي
+const setAuto=v=>{auto=v;$('#play').classList.toggle('on',v);$('#play').classList.remove('hint');$('#play').setAttribute('aria-label',v?'توقف':'امش');if(v&&pos>LEN-.3)jump(0)};
+$('#play').onclick=()=>setAuto(!auto);
+const target=()=>Math.min(1,scrollY/max())*LEN;let own=-1,rest=0;
+for(const e of['wheel','touchstart','keydown'])addEventListener(e,k=>{if(e==='keydown'&&!['ArrowDown','ArrowUp','PageDown','PageUp','Home','End',' '].includes(k.key))return;if(k.target.closest?.('#ui,#pv,#fl'))return;if(auto)setAuto(false)},{passive:true});
+const bar=$('#bar'),seek=e=>{const r=bar.getBoundingClientRect(),k=cl((e.clientX-r.left)/r.width);setAuto(false);scrollTo(0,k*max());pos=k*LEN;vel=0};
+bar.onpointerdown=e=>{bar.setPointerCapture(e.pointerId);seek(e);bar.onpointermove=seek};bar.onpointerup=bar.onpointercancel=()=>bar.onpointermove=null;
+bar.onkeydown=e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d){e.preventDefault();setAuto(false);scrollBy(0,d*PXM*1.5)}};
+const cut=document.body.appendChild(document.createElement('div'));cut.id='cut';let flk=-2,jt=0;
+const jump=s=>{const g=++jt;setAuto(false);cut.classList.add('on');setTimeout(()=>{pos=s;vel=0;dir=1;scrollTo({top:s/LEN*max(),behavior:'instant'});const t0=performance.now(),w=()=>{if(g!==jt)return;const c=Math.floor(idx(s));if(bm.has(c)&&bm.has(Math.min(N-1,c+2))||performance.now()-t0>5000)cut.classList.remove('on');else setTimeout(w,60)};w()},360)};
+$('#fl').innerHTML=['G',1,2,3,4].map((n,i)=>`<button type="button" aria-label="${i?'الدور '+n:'المدخل'}">${n}</button>`).join('');$$('#fl button').forEach((b,i)=>b.onclick=()=>jump(Math.max(0,FLR[i]+IN+(i?1.2:0))));
+let tp=performance.now(),fr=0;
+const tick=t=>{requestAnimationFrame(tick);const dt=Math.min(.05,(t-tp)/1000);tp=t;if(pv){pdraw(dt*1000);return}
+ if(!started){let k=0;const c0=Math.round(cur);for(let i=0;i<24;i++)k+=blobs.has(Math.min(N-1,c0+i));$('#load').style.setProperty('--p',k/24*100+'%');if(k===24&&bm.size>8&&t-T0>500||t-T0>12000&&bm.size){started=true;$('#load').classList.add('off');$('#play').classList.add('hint')}}
+ if(auto){let v=SP;for(const s of STOP){const d=s-pos;if(d>-.6&&d<2)v=Math.min(v,Math.max(.22,Math.abs(d)*.75))}v=Math.min(v,(LEN-pos)*1.2+.05);
+  const ready=bm.has(Math.min(N-1,Math.floor(cur)+3));vel+=((ready?v:0)-vel)*(1-Math.exp(-dt*3.2));pos=Math.min(LEN,pos+vel*dt);own=Math.round(pos/LEN*max());scrollTo(0,own);if(pos>=LEN-.02){setAuto(false);$('#end').scrollIntoView({behavior:calm?'auto':'smooth'})}}
+ else{ // نابض مخمّد: السحب يحدد الوجهة والكاميرا تلحقها بنعومة وبسرعة قصوى معقولة
+  const w=calm?30:5.2,g=target();if(Math.abs(g-pos)>26){pos=g-Math.sign(g-pos)*5;vel=0}
+  const a=w*w*(g-pos)-2*w*vel;vel=cl(vel+a*dt,-9,9);pos=cl(pos+vel*dt,0,LEN);if(Math.abs(g-pos)<.002&&Math.abs(vel)<.01){pos=g;vel=0}}
+ if(Math.abs(vel)>.05)dir=vel<0?-1:1;cur=idx(pos);if(fr++%2===0)pump();
+ const i=Math.floor(cur),f=cur-i,[b,d]=near(f>.5?i+1:i),A=bm.get(i),B=bm.get(i+1);let k;
+ if(A&&B&&f>.004){k=id(A)+'_'+id(B)+f.toFixed(3);if(k!==last)paint(A,B,f,FS[i])}else if(b){k=''+id(b);if(k!==last)paint(b)}if(k)last=k;
+ bar.firstElementChild.style.transform=`scaleX(${(pos/LEN).toFixed(4)})`;if(fr%20===0)bar.setAttribute('aria-valuenow',Math.round(pos/LEN*100));
+ const st=STOP.findIndex(s=>Math.abs(pos-s)<1.6);$('#look').classList.toggle('on',st>=0);room=st;const fk=FLR.findLastIndex(v=>v+IN<=pos+.01);if(fk!==flk){flk=fk;$$('#fl button').forEach((b,i)=>b.classList.toggle('on',i===fk))}if(fr%10===0)document.documentElement.classList.toggle('done',scrollY>max()+innerHeight*.55)};
+// ---- نظرة 360 داخل المكتب
+const PN=WALK.PANO;let room=-1,pv=null,gl,ux={},tex,yaw=0,pit=0,fov=84,vy=0,vp=0,pk='',P=new Map();const pc=$('#pv canvas');
+const ginit=()=>{gl=pc.getContext('webgl2',{antialias:false})||pc.getContext('webgl',{antialias:false});if(!gl)return false;const pr=gl.createProgram(),sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);gl.attachShader(pr,o)};
+ sh(gl.VERTEX_SHADER,'attribute vec2 p;varying vec2 v;void main(){v=p;gl_Position=vec4(p,0.,1.);}');sh(gl.FRAGMENT_SHADER,`precision highp float;varying vec2 v;uniform sampler2D s;uniform vec2 k;uniform vec2 a;uniform float r;void main(){vec3 d=normalize(vec3(v.x*k.x,1.,v.y*k.y));float c=cos(a.y),n=sin(a.y);d=vec3(d.x,d.y*c-d.z*n,d.y*n+d.z*c);float y=atan(d.x,d.y)+a.x;gl_FragColor=texture2D(s,vec2(fract(.5+r*y/6.2831853),.5-asin(clamp(d.z,-1.,1.))/3.14159265));}`);
+ gl.linkProgram(pr);gl.useProgram(pr);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);const l=gl.getAttribLocation(pr,'p');gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,2,gl.FLOAT,false,0,0);for(const u of['k','a','r'])ux[u]=gl.getUniformLocation(pr,u);tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tex);for(const[a,b]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,a,b);return true};
+let back=null;
+const view=async(n,y,p,mir,cap)=>{if(!gl&&!ginit())return;setAuto(false);const m=new Image();m.src=`pano/${n}.webp`;const c=$('#pt');cut.classList.toggle('on',!!cap);try{await m.decode()}catch{cut.classList.remove('on');return}
+ back=cap?[scrollY,document.activeElement]:null;c.hidden=!cap;if(cap)c.innerHTML=cap;gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,m);gl.uniform1f(ux.r,mir?-1:1);yaw=mir?-y:y;pit=p;fov=small?96:84;vy=calm?0:.00016;vp=0;pk='';document.documentElement.style.overflow='hidden';pv={n};$('#pv').hidden=false;$('#px').focus({preventScroll:true});requestAnimationFrame(()=>cut.classList.remove('on'))};
+$('#look').onclick=()=>{if(room>=0){const o=PN[room];view(o.n,o.y,o.p,0)}};
+const shut=()=>{pv=null;$('#pv').hidden=true;document.documentElement.style.overflow='';if(back){scrollTo({top:back[0],behavior:'instant'});$('#info button')?.focus({preventScroll:true})}else{scrollTo(0,pos/LEN*max());$('#look').focus({preventScroll:true})}};$('#px').onclick=shut;
+const pdraw=dt=>{const d=Math.min(devicePixelRatio||1,1.75),w=Math.round(pc.clientWidth*d),h=Math.round(pc.clientHeight*d);if(pc.width!==w||pc.height!==h){pc.width=w;pc.height=h}if(!P.size){yaw+=vy*dt;pit=cl(pit+vp*dt,-1.2,1.2);const f=Math.exp(-dt*.004);if(Math.abs(vy)>.00017||vp){vy*=f;vp*=f}}const k=[yaw,pit,fov,w,h].join();if(k===pk)return;pk=k;gl.viewport(0,0,w,h);const t=Math.tan(fov*Math.PI/360),as=w/h;gl.uniform2f(ux.k,...(as>16/9?[t,t/as]:[t*9/16*as,t*9/16]));gl.uniform2f(ux.a,yaw,pit);gl.drawArrays(gl.TRIANGLES,0,3)};
+pc.onpointerdown=e=>{pc.setPointerCapture(e.pointerId);P.set(e.pointerId,[e.clientX,e.clientY]);vy=vp=0};
+pc.onpointermove=e=>{const a=P.get(e.pointerId);if(!a)return;const k=fov/84*1.9/Math.max(innerWidth,innerHeight*1.2);if(P.size===1){const dx=(a[0]-e.clientX)*k,dy=(e.clientY-a[1])*k;yaw+=dx;pit=cl(pit+dy,-1.2,1.2);vy=cl(dx/16,-.0018,.0018);vp=cl(dy/16,-.0005,.0005)}else{const b=[...P].find(([i])=>i!==e.pointerId)[1],g=p=>Math.hypot(p[0]-b[0],p[1]-b[1]);fov=cl(fov*g(a)/g([e.clientX,e.clientY]),45,105)}P.set(e.pointerId,[e.clientX,e.clientY])};
+pc.onpointerup=pc.onpointercancel=e=>P.delete(e.pointerId);pc.addEventListener('wheel',e=>{e.preventDefault();fov=cl(fov+e.deltaY*.04,45,105)},{passive:false});
+addEventListener('keydown',e=>{if(!pv)return;if(e.key==='Escape')shut();const m={ArrowLeft:[-.12,0],ArrowRight:[.12,0],ArrowUp:[0,.08],ArrowDown:[0,-.08]}[e.key];if(m){e.preventDefault();vy=vp=0;yaw+=m[0];pit=cl(pit+m[1],-1.2,1.2)}if(e.key==='Tab'){e.preventDefault();$('#px').focus()}});
+if('scrollRestoration'in history)history.scrollRestoration='manual';addEventListener('resize',()=>{const p=pos;size();scrollTo(0,p/LEN*max())});g3init();size();requestAnimationFrame(tick);
+const FL={L1:'الدور الأول',L2:'الدور الثاني',L3:'الدور الثالث',L4:'الدور الرابع'};let fl='L1',pick=null;const at=u=>UID.indexOf(u);
+const info=()=>{const U=PLANS[fl].u,e=$('#info');if(pick===null){const A=U.map(u=>u[1]);e.innerHTML=`<p>${FL[fl]}</p><b>${U.length} مكتبًا</b><p>المساحات من ${Math.min(...A)} إلى ${Math.max(...A)} م²</p>`.replace('>8 مكتبًا','>8 مكاتب');return}const u=U[pick],k=at(u[0]);e.innerHTML=`<p>مكتب ${String(u[0]).padStart(2,'0')}</p><b>${u[1]} م²</b><p>${FL[fl]}</p>`+`<button class="btn" type="button">عرض المكتب</button>`;e.querySelector('button').onclick=()=>{if(k>=0){jump(STOP[k]-4.5);setTimeout(()=>setAuto(true),1500)}else{const v=VIEW[u[0]];view(v[0],v[2],0,v[1],`مكتب ${u[0]} بمساحة ${u[1]} م²`+(v[3]?'<small>نموذج مشابه</small>':''))}}};
+const plan=()=>{const P=PLANS[fl];$('#plan').innerHTML=`<svg viewBox="${P.v.join(' ')}" role="group" aria-label="${FL[fl]}">${P.o.map(o=>`<path class="co" d="${o[1]}"/>`).join('')}${P.u.map((u,i)=>`<path class="un${i===pick?' sel':''}" data-i="${i}" tabindex="0" role="button" aria-label="مكتب ${u[0]} مساحته ${u[1]} م²" d="${u[3]}"/>`).join('')}${P.u.map((u,i)=>`<text class="${i===pick?'s':''}" x="${u[4]}" y="${u[5]}">${u[0]}</text>`).join('')}</svg>`;$$('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.f===fl));info()};
+$('#tabs').innerHTML=Object.keys(FL).map(f=>`<button type="button" role="tab" data-f="${f}">${FL[f]}<small>${PLANS[f].u.length}</small></button>`).join('');$('#tabs').onclick=e=>{const b=e.target.closest('button');if(b){fl=b.dataset.f;pick=null;plan()}};
+const choose=e=>{const u=e.target.closest('.un');if(u){pick=+u.dataset.i;plan()}};$('#plan').onclick=choose;$('#plan').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();const i=e.target.dataset.i;choose(e);$(`#plan .un[data-i="${i}"]`)?.focus()}};plan();
+window.__t={jump,has:i=>bm.has(i),go(s){scrollTo({top:s/LEN*max(),behavior:'instant'});pos=s;vel=0},get s(){return{pos,vel,cur,auto,bm:bm.size,blobs:blobs.size,LEN,N,STOP}}};
+})();
