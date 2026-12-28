@@ -34,8 +34,11 @@ let started=false,wait=0;const T0=performance.now();
 // ---- المشي
 const setAuto=v=>{auto=v;$('#play').classList.toggle('on',v);$('#play').classList.remove('hint');$('#play').setAttribute('aria-label',v?'توقف':'امش');if(v&&pos>LEN-.3)jump(0)};
 $('#play').onclick=()=>setAuto(!auto);
+// صفحة البداية: لا تظهر الجولة إلا بعد زر ابدأ الجولة
+const hold=v=>{for(const e of $$('#stage,.logo,#ui,#fl,#pb,#end'))e.inert=v;document.documentElement.style.overflow=v?'hidden':''};hold(true);
+$('#go').onclick=()=>{hold(false);$('#load').classList.add('off');$('#play').focus({preventScroll:true});if(calm)$('#play').classList.add('hint');else setTimeout(()=>{if(pos<.5&&!auto&&pn.hidden&&!pv)setAuto(true)},1100)};
 const target=()=>Math.min(1,scrollY/max())*LEN;let own=-1,rest=0;
-for(const e of['wheel','touchstart','keydown'])addEventListener(e,k=>{if(e==='keydown'&&!['ArrowDown','ArrowUp','PageDown','PageUp','Home','End',' '].includes(k.key))return;if(k.target.closest?.('#ui,#pv,#fl,#pn,#pb'))return;if(auto)setAuto(false)},{passive:true});
+for(const e of['wheel','touchstart','keydown'])addEventListener(e,k=>{if(e==='keydown'&&!['ArrowDown','ArrowUp','PageDown','PageUp','Home','End',' '].includes(k.key))return;if(k.target.closest?.('#ui,#pv,#fl,#pn,#pb,#load'))return;if(auto)setAuto(false)},{passive:true});
 const bar=$('#bar'),seek=e=>{const r=bar.getBoundingClientRect(),k=cl((e.clientX-r.left)/r.width);setAuto(false);scrollTo(0,k*max());pos=k*LEN;vel=0};
 bar.onpointerdown=e=>{bar.setPointerCapture(e.pointerId);seek(e);bar.onpointermove=seek};bar.onpointerup=bar.onpointercancel=()=>bar.onpointermove=null;
 bar.onkeydown=e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d){e.preventDefault();setAuto(false);scrollBy(0,d*PXM*1.5)}};
@@ -44,7 +47,7 @@ const jump=s=>{const g=++jt;setAuto(false);cut.classList.add('on');setTimeout(()
 $('#fl').innerHTML=['G',1,2,3,4].map((n,i)=>`<button type="button" aria-label="${i?'الدور '+n:'المدخل'}">${n}</button>`).join('');$$('#fl button').forEach((b,i)=>b.onclick=()=>jump(Math.max(0,FLR[i]+IN+(i?1.2:0))));
 let tp=performance.now(),fr=0;
 const tick=t=>{requestAnimationFrame(tick);const dt=Math.min(.05,(t-tp)/1000);tp=t;if(pv){pdraw(dt*1000);return}
- if(!started){let k=0;const c0=Math.round(cur);for(let i=0;i<24;i++)k+=blobs.has(Math.min(N-1,c0+i));$('#load').style.setProperty('--p',k/24*100+'%');if(k===24&&bm.size>8&&t-T0>500||t-T0>12000&&bm.size){started=true;$('#load').classList.add('off');$('#play').classList.add('hint')}}
+ if(!started){let k=0;const c0=Math.round(cur);for(let i=0;i<24;i++)k+=blobs.has(Math.min(N-1,c0+i));$('#load').style.setProperty('--p',k/24*100+'%');if(k===24&&bm.size>8&&t-T0>500||t-T0>12000&&bm.size){started=true;$('#load').classList.add('rdy');$('#go').disabled=false;$('#go').focus({preventScroll:true})}}
  if(auto){let v=SP;for(const s of STOP){const d=s-pos;if(d>-.6&&d<2)v=Math.min(v,Math.max(.22,Math.abs(d)*.75))}v=Math.min(v,(LEN-pos)*1.2+.05);
   const ready=bm.has(Math.min(N-1,Math.floor(cur)+3));vel+=((ready?v:0)-vel)*(1-Math.exp(-dt*3.2));pos=Math.min(LEN,pos+vel*dt);own=Math.round(pos/LEN*max());scrollTo(0,own);if(pos>=LEN-.02){setAuto(false);$('#end').scrollIntoView({behavior:calm?'auto':'smooth'})}}
  else{ // نابض مخمّد: السحب يحدد الوجهة والكاميرا تلحقها بنعومة وبسرعة قصوى معقولة
