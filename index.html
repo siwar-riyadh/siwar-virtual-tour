@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Siwar Virtual Tour</title><meta name="claude:search" content="جولة افتراضية في مكاتب سوار: مشي متصل من واجهة المبنى إلى داخل المكاتب في أربعة أدوار، مع نظرة 360 داخل المكتب ومخطط تفاعلي لـ90 مكتبًا بأرقامها ومساحاتها."><meta name="theme-color" content="#12241e"><link rel="icon" href="data:,"><link rel="stylesheet" href="style.css"></head><body>
+<title>Siwar Virtual Tour</title><meta name="claude:search" content="جولة افتراضية في مكاتب سوار: مشي متصل من واجهة المبنى إلى داخل المكاتب في أربعة أدوار، مع نظرة 360 داخل المكتب ومخطط تفاعلي لـ90 مكتبًا بأرقامها ومساحاتها."><meta name="theme-color" content="#12241e"><link rel="icon" href="data:,"><link rel="stylesheet" href="style.css?v=2"></head><body>
 <div id="stage"><canvas id="c"></canvas>
 </div>
 <div class="logo" role="img" aria-label="سوار"></div>
@@ -10,11 +10,12 @@
 <div id="ui"><button id="play" type="button" aria-label="ابدأ الجولة"><svg viewBox="0 0 24 24"><path class="pl" d="M8 5.2v13.6L19 12z"/><path class="pa" d="M7.500 5.500h3.200v13H7.500zM13.300 5.500h3.200v13h-3.200z"/></svg></button>
 <div id="bar" role="slider" tabindex="0" aria-label="موضعك في الجولة" aria-valuemin="0" aria-valuemax="100"><i></i></div>
 <button id="look" type="button" aria-label="تجوّل داخل المكتب 360"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="12" rx="9.200" ry="4"/><ellipse cx="12" cy="12" rx="3.500" ry="9.200"/></svg></button></div>
+<button id="pb" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v16H4zM4 11h9M13 4v11M13 20v-2M17 11h3"/></svg>مخطط المكاتب</button>
+<div id="pn" role="dialog" aria-modal="true" aria-labelledby="nt" hidden><button id="nx" type="button" aria-label="إغلاق المخطط"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="wrap"><div class="hd"><h2 id="nt">90 مكتبًا في أربعة أدوار</h2><p>اضغط على أي مكتب ثم زر عرض المكتب لتشاهده من الداخل</p></div>
+<div class="pl"><div><div id="tabs" role="tablist" aria-label="الدور"></div><div id="info" aria-live="polite"></div></div><div id="plan"></div></div></div></div>
 <div id="pv" role="dialog" aria-modal="true" aria-label="المكتب 360" hidden><canvas></canvas><p id="pt" hidden></p><button id="px" type="button" aria-label="إغلاق"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
 <div id="track"></div>
-<section id="end"><div class="wrap"><div class="hd"><h2>90 مكتبًا في أربعة أدوار</h2><p>اضغط على أي مكتب ثم زر عرض المكتب لتشاهده من الداخل</p></div>
-<div class="pl"><div><div id="tabs" role="tablist" aria-label="الدور"></div><div id="info" aria-live="polite"></div></div><div id="plan"></div></div></div>
-<footer><div class="wrap"><h2>مكتبك في سوار</h2><a class="btn" href="tel:0555144710"><span>اتصل بنا</span><span dir="ltr">0555144710</span></a>
+<section id="end"><footer><div class="wrap"><h2>مكتبك في سوار</h2><a class="btn" href="tel:0555144710"><span>اتصل بنا</span><span dir="ltr">0555144710</span></a>
 <div class="logos"><img src="img/p-alawaly.png" alt="العوالي" loading="lazy"><img src="img/p-gnam.png" alt="الغنام" loading="lazy"></div>
 <p class="note">أرقام المكاتب ومساحاتها وواجهة المبنى من ملف المشروع. الأثاث والتشطيبات الداخلية والبهو والحي المحيط تصوّر مقترح للعرض</p></div></footer></section>
-<script src="path.js"></script><script src="plans.js"></script><script src="view.js"></script><script src="app.js"></script></body></html>
+<script src="path.js"></script><script src="plans.js"></script><script src="view.js"></script><script src="app.js?v=2"></script></body></html>
