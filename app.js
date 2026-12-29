@@ -3,8 +3,8 @@ const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],cl=
 // S: المسافة التراكمية لكل لقطة، فتكون سرعة المشي ثابتة. STOP: داخل المكتبين
 const {FS,FLR,UID}=WALK,A0=56,IN=-WALK.S[A0],S=WALK.S.map(v=>v+IN),STOP=WALK.STOP.map(v=>v+IN),N=S.length,LEN=S[N-1],PXM=innerWidth<800?70:95,small=innerWidth<800,SP=1.5;
 $('#track').style.height=LEN*PXM+innerHeight+'px';
-const url=(i,d='f')=>`${d}/${String(i).padStart(4,'0')}.webp`,max=()=>LEN*PXM;
-const idx=s=>{if(s<=S[0])return 0;let a=0,b=N-1;while(b-a>1){const m=a+b>>1;S[m]<=s?a=m:b=m}return a+cl((s-S[a])/((S[b]-S[a])||1))};
+const VR=(document.currentScript.src.split('?v=')[1]||'0'),url=(i,d='f')=>`${d}/${String(i).padStart(4,'0')}.webp?v=${VR}`,max=()=>LEN*PXM;
+const idx=s=>{if(s<=S[0])return 0;let a=0,b=N-1;while(b-a>1){const m=a+b>>1;S[m]<=s?a=m:b=m}const f=cl((s-S[a])/((S[b]-S[a])||1)),p=WALK.EZ[2*a]/100,q=WALK.EZ[2*a+1]/100;return a+cl(f*(p+f*(3-2*p-q+f*(p+q-2))))};
 // ---- تحميل: مضغوط قريبًا من الموضع، ومفكوك جاهز للرسم في نافذة صغيرة
 // الجوال بالطول يأخذ لقطات مقصوصة على الجزء الظاهر؛ لو لفّ الجوال بالعرض يرجع للكاملة
 const RT=608/900,asp=()=>$('#c').clientWidth/$('#c').clientHeight;let lite=asp()<=RT,held=null;
@@ -15,7 +15,7 @@ const pump=()=>{const c=Math.round(cur);for(const i of pre)if(blobs.has(i)&&!bm.
  for(const[i,b]of bm){const d=(i-c)*dir;if((d>WA+8||d<-WB-8)&&!pre.includes(i)){b.close();b.fl?.close();bm.delete(i)}}
  for(let d=0;d<=WA&&bq.size<5;d++)for(const i of d&&d<=WB?[c+d*dir,c-d*dir]:[c+d*dir]){if(i<0||i>=N||bm.has(i)||bq.has(i)||!blobs.has(i))continue;dec(i)}
  const want=[...pre];for(let d=0;d<=AH;d++){want.push(c+d*dir);if(d<=BK)want.push(c-d*dir)}if(blobs.size>620&&!car)for(const i of blobs.keys())if(Math.abs(i-c)>260)pre.includes(i)||blobs.delete(i);
- if(car)for(const l of LFT)for(let q=0;q<20;q++)want.push(l.cs[0]+q);let n=fq.size;for(const i of want){if(n>=4)break;if(i<48||i>=N||blobs.has(i))continue;const c=i>>4;if(fq.has(c))continue;n++;fq.add(c);const lt=lite;fetch(`${lt?'dm':'d'}/${String(c).padStart(3,'0')}.webp`).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>{if(lt!==lite)return;let o=44;const L=(lt?PACKM:PACK)[c],W=n=>{if(!n)return 0;o+=24;const h=new Uint8Array([82,73,70,70,0,0,0,0,87,69,66,80]);new DataView(h.buffer).setUint32(4,n+4,true);const q=new Blob([h,new Uint8Array(b,o,n)],{type:'image/webp'});o+=n;return q};for(let j=0;j<L.length/2;j++){const z=W(L[j*2]),y=W(L[j*2+1]);blobs.set(c*16+j,[z,FS[c*16+j]?y:0])}},()=>new Promise(r=>setTimeout(r,800))).finally(()=>{fq.delete(c);pump()})}};
+ if(car)for(const l of LFT)for(let q=0;q<20;q++)want.push(l.cs[0]+q);let n=fq.size;for(const i of want){if(n>=4)break;if(i<48||i>=N||blobs.has(i))continue;const c=i>>4;if(fq.has(c))continue;n++;fq.add(c);const lt=lite;fetch(`${lt?'dm':'d'}/${String(c).padStart(3,'0')}.webp?v=${VR}`).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>{if(lt!==lite)return;let o=44;const L=(lt?PACKM:PACK)[c],W=n=>{if(!n)return 0;o+=24;const h=new Uint8Array([82,73,70,70,0,0,0,0,87,69,66,80]);new DataView(h.buffer).setUint32(4,n+4,true);const q=new Blob([h,new Uint8Array(b,o,n)],{type:'image/webp'});o+=n;return q};for(let j=0;j<L.length/2;j++){const z=W(L[j*2]),y=W(L[j*2+1]);blobs.set(c*16+j,[z,FS[c*16+j]?y:0])}},()=>new Promise(r=>setTimeout(r,800))).finally(()=>{fq.delete(c);pump()})}};
 const near=i=>{for(let d=0;d<40;d++){const b=bm.get(i-d)||bm.get(i+d);if(b)return[b,d]}return[held,99]};
 const cv=$('#c');let W,H,g3,un={},x;const size=()=>{const d=Math.min(devicePixelRatio||1,innerWidth>1500?1.25:1.75);W=cv.width=Math.round(cv.clientWidth*d);H=cv.height=Math.round(cv.clientHeight*d);last=''};
 // رسم بكرت الشاشة: كل بكسل يتحرك على مساره الحقيقي بين اللقطتين، فالحركة متصلة بأي سرعة
@@ -78,11 +78,14 @@ const lift=t=>{if(!busy){if(!car){const j=LFT.findIndex(l=>Math.abs(pos-S[l.oa])
 const fence=()=>{if(busy||car&&!car.open)return[pos,pos];let a=0,b=LEN;for(const l of LFT){if(S[l.cs[1]]<=pos+.02)a=S[l.cs[1]];if(b===LEN&&S[l.oa]>=pos-.02&&S[l.cs[1]]>pos+.02)b=S[l.oa]}return[a,b]};
 const snap=p=>{for(const l of LFT)if(p>S[l.oa]&&p<S[l.cs[1]])return S[l.cs[1]];return p};cab.inert=true;
 let sy=0;addEventListener('scroll',()=>{clearTimeout(sy);sy=setTimeout(()=>{if(auto||pv||!pn.hidden)return;const[a,b]=fence(),g=target();if(g<a-.05||g>b+.05){if(b<LEN||g<a)scrollTo({top:cl(g,a,b)/LEN*max(),behavior:'instant'})}},160)},{passive:true});
-let tp=performance.now(),fr=0;
+let tp=performance.now(),fr=0,buf=9,low=false;
 const tick=t=>{requestAnimationFrame(tick);const dt=Math.min(.05,(t-tp)/1000);tp=t;if(pv){pdraw(dt*1000);return}
  if(!started){let k=0;const c0=Math.round(cur);for(let i=0;i<24;i++)k+=blobs.has(Math.min(N-1,c0+i));$('#load').style.setProperty('--p',k/24*100+'%');if(k===24&&bm.size>8&&t-T0>500||t-T0>12000&&bm.size){started=true;$('#load').classList.add('rdy');$('#go').disabled=false;$('#go').focus({preventScroll:true})}}
  if(auto){let v=SP;for(const s of STOP){const d=s-pos;if(Math.abs(d)<2.4)v=Math.min(v,.3+Math.abs(d)*.5)}v=Math.min(v,(LEN-pos)*1.2+.05);const L=fence()[1];if(L<LEN)v=L-pos<.008?0:Math.min(v,(L-pos)*3+.03);if(car&&(busy||!car.open||t<go2))v=0;
-  const ready=bm.has(Math.min(N-1,Math.floor(cur)+3));vel+=((ready?v:0)-vel)*(1-Math.exp(-dt*2.4));{const n=pos+vel*dt,c=Math.max(L,pos);if(n>=c)vel=0;pos=Math.min(c,n)}own=Math.round(pos/LEN*max());scrollTo(0,own);if(pos>=LEN-.02){setAuto(false);$('#end').scrollIntoView({behavior:calm?'auto':'smooth'})}}
+  const ready=bm.has(Math.min(N-1,Math.floor(cur)+3));
+  // لو تأخر النت تبطّئ الكاميرا بهدوء بدل ما توقف وتمشي
+  if(fr%6===0){const c=Math.floor(cur);let n=c;while(n<N-1&&n<c+60&&blobs.has(n+1))n++;buf=n>=N-1?9:(S[n]-pos)/SP;if(buf<.5)low=true;else if(buf>2.4)low=false}
+  v*=low?cl((buf-.5)/2.4,.0,.6):cl((buf-.2)/1.8,.25,1);vel+=((ready?v:0)-vel)*(1-Math.exp(-dt*2.4));{const n=pos+vel*dt,c=Math.max(L,pos);if(n>=c)vel=0;pos=Math.min(c,n)}own=Math.round(pos/LEN*max());scrollTo(0,own);if(pos>=LEN-.02){setAuto(false);$('#end').scrollIntoView({behavior:calm?'auto':'smooth'})}}
  else{ // نابض مخمّد: السحب يحدد الوجهة والكاميرا تلحقها بنعومة وبسرعة قصوى معقولة
   const w=calm?30:5.2,fc=fence(),g=cl(target(),fc[0],fc[1]);if(busy)vel=0;else{if(Math.abs(g-pos)>26){pos=g-Math.sign(g-pos)*5;vel=0}
   const a=w*w*(g-pos)-2*w*vel;vel=cl(vel+a*dt,-6,6);pos=cl(pos+vel*dt,0,LEN);if(Math.abs(g-pos)<.002&&Math.abs(vel)<.01){pos=g;vel=0}}}
