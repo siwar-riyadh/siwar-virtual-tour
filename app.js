@@ -18,7 +18,7 @@ const pump=()=>{const c=Math.round(cur);for(const i of pre)if(blobs.has(i)&&!bm.
  const want=[...pre];for(let d=0;d<=AH;d++){want.push(c+d*dir);if(d<=BK)want.push(c-d*dir)}if(blobs.size>620&&!car)for(const i of blobs.keys())if(Math.abs(i-c)>260)pre.includes(i)||blobs.delete(i);
  if(car)for(const l of LFT)for(let q=0;q<20;q++)want.push(l.cs[0]+q);let n=fq.size;for(const i of want){if(n>=4)break;if(i<48||i>=N||blobs.has(i))continue;const c=i>>4;if(fq.has(c))continue;n++;fq.add(c);const lt=lite;get(`${lt?'dm':'d'}/${String(c).padStart(3,'0')}.webp?v=${VR}`).then(b=>{if(lt!==lite)return;let o=44;const L=(lt?PACKM:PACK)[c],W=n=>{if(!n)return 0;o+=24;const h=new Uint8Array([82,73,70,70,0,0,0,0,87,69,66,80]);new DataView(h.buffer).setUint32(4,n+4,true);const q=new Blob([h,new Uint8Array(b,o,n)],{type:'image/webp'});o+=n;return q};for(let j=0;j<L.length/2;j++){const z=W(L[j*2]),y=W(L[j*2+1]);blobs.set(c*16+j,[z,(lt?FSM:FS)[c*16+j]?y:0])}},()=>new Promise(r=>setTimeout(r,800))).finally(()=>{fq.delete(c);pump()})}};
 const near=i=>{for(let d=0;d<40;d++){const b=bm.get(i-d)||bm.get(i+d);if(b)return[b,d]}return[held,99]};
-const cv=$('#c');let W,H,g3,un={},x;const size=()=>{const d=Math.min(devicePixelRatio||1,innerWidth>1500?1.25:1.75);W=cv.width=Math.round(cv.clientWidth*d);H=cv.height=Math.round(cv.clientHeight*d);last=''};
+const cv=$('#c');let W,H,g3,un={},x;const size=()=>{const d=Math.min(devicePixelRatio||1,innerWidth>1500?1.25:1.75);W=cv.width=Math.round(cv.clientWidth*d);H=cv.height=Math.round(cv.clientHeight*d);last='';const w=cv.clientWidth,h=cv.clientHeight,c=$('#cab').style;c.left=w/2+'px';c.top=h/2+'px';c.width=(lite?Math.max(1.82813*w,.975*h):Math.max(w,1.77778*h))+'px'};
 // رسم بكرت الشاشة: كل بكسل يتحرك على مساره الحقيقي بين اللقطتين، فالحركة متصلة بأي سرعة
 const slots=[];const g3init=()=>{g3=cv.getContext('webgl',{alpha:false,antialias:false,powerPreference:'high-performance'});if(!g3){x=cv.getContext('2d',{alpha:false});return}
  const g=g3,pr=g.createProgram(),sh=(t,c)=>{const o=g.createShader(t);g.shaderSource(o,c);g.compileShader(o);if(!g.getShaderParameter(o,g.COMPILE_STATUS))console.error(g.getShaderInfoLog(o));g.attachShader(pr,o)};
@@ -56,8 +56,8 @@ $('#fl').innerHTML=['G',1,2,3,4].map((n,i)=>`<button type="button" aria-label="$
 const LFT=WALK.LIFT,NM=['G','1','2','3','4'],cab=$('#cab'),lo=$('#cab output'),nap=ms=>new Promise(r=>setTimeout(r,ms));let busy=false,go2=0,frz=false;
 const mk=(v,fl,open,j)=>({v,fl,open,j});
 $('#cab nav').innerHTML=CAB.b.map(([k,x,y,r],i)=>`<button type="button" data-k="${k}" style="left:${x}%;top:${y}%" aria-label="${{o:'فتح الباب',c:'إغلاق الباب',0:'البهو'}[k]||'الدور '+k}"></button>`).join('');lo.style.cssText=`left:${CAB.d[0]}%;top:${CAB.d[1]}%`;
-const lit=(k,on)=>{const i=CAB.b.findIndex(b=>b[0]===k),e=$$('#cab img')[i];e.classList.toggle('on',on)};
-$('#cab').insertAdjacentHTML('afterbegin',CAB.b.map(([k,,,,l,t,w,h],i)=>`<img src="img/lit${i}.webp" alt="" style="left:${l}%;top:${t}%;width:${w}%;height:${h}%">`).join(''));
+const lit=(k,on)=>{const i=CAB.b.findIndex(b=>b[0]===k),e=$$('#cab img.l')[i];e.classList.toggle('on',on)};
+$('#cab').insertAdjacentHTML('afterbegin',(lite?[[CABP.p,'p','img/panel.webp']]:[]).concat(CAB.b.map((b,i)=>[lite?CABP.l[i]:b.slice(4),'l',`img/${lite?'plit':'lit'}${i}.webp`])).map(([[l,t,w,h],c,u])=>`<img class="${c}" src="${u}" alt="" style="left:${l}%;top:${t}%;width:${w}%;height:${h}%">`).join(''));
 const setPos=(i)=>{pos=S[i];vel=0;cur=i;own=Math.round(pos/LEN*max());scrollTo({top:own,behavior:'instant'})};
 const ready=async(i,d,n=7)=>{pre=[];for(let q=0;q<=n;q++)pre.push(i+q*d);const t=performance.now();while(!pre.slice(0,5).every(q=>bm.has(q))&&performance.now()-t<9000){pump();await nap(40)}};
 // ينتقل بين صورتين متطابقتين لنفس اللحظة: لا يظهر أي قطع

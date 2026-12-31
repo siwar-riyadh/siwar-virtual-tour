@@ -61,3 +61,9 @@ footer .btn{min-height:58px}.logos{margin:54px 0 24px}}
 @media(max-height:480px) and (min-aspect-ratio:1/1){#pn .wrap{padding-block:16px 20px;justify-content:flex-start}#pn .hd{padding-inline-end:70px}#pn h2{font-size:26px}#pn .hd p{font-size:15px}#pn .pl{grid-template-columns:1fr 1fr;margin-top:10px;gap:22px;align-items:start}#plan{order:0;position:sticky;top:10px}#plan svg{max-height:62vh}#tabs button{min-height:46px;font-size:15px}#ls{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:12px 0}#ls button{min-height:44px;border-radius:10px;background:#e4e8da;color:#1d3329;font-weight:500}#ls button[aria-pressed=true]{background:#dcb878}#pn #info{position:sticky;bottom:0;margin:0;padding:10px 0 14px;min-height:0;background:#f8f3e8;display:grid;grid-template-columns:1fr auto;align-items:center}#pn #info p{margin:0;font-size:14px}#pn #info b{font-size:24px}#pn #info .btn{grid-column:2;grid-row:1/4;min-height:46px;padding:8px 20px}}
 
 .tall #cab{width:max(182.813vw,97.5vh);width:max(182.813vw,97.5lvh);transform:translate(calc(-50% + var(--pan,0%)),-50%) scale(var(--zm,1))}
+
+/* لوحة الأسانسير على الجوال */
+#cab img.p{opacity:0}.tall #cab img.p{opacity:1}.tall #cab:not(.on){transition-duration:.12s}
+.tall #cab nav button:before,.tall #cab.on nav button:before,.tall #cab.on nav button:hover:before{animation:none;opacity:0;box-shadow:none}
+.tall #cab nav button{outline:0}.tall #cab nav button:focus-visible{outline:2px solid #ffe3ba;outline-offset:-3px}.tall #cab nav button:active{background:radial-gradient(#ffd9a066,transparent 62%)}
+.tall #cab output{font-size:2.7cqw;text-shadow:0 0 .4em #ff9a3c80}
